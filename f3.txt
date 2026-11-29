@@ -1,0 +1,49 @@
+CREATE OR REPLACE FUNCTION calculate_emi
+(
+ p_loan_amount IN NUMBER,
+ p_annual_rate IN NUMBER,
+ p_tenure_years IN NUMBER
+)
+RETURN NUMBER
+IS
+ v_monthly_rate NUMBER;
+ v_months NUMBER;
+ v_emi NUMBER;
+BEGIN
+ -- Convert annual interest rate into monthly rate
+ v_monthly_rate := p_annual_rate / (12 * 100);
+ -- Convert tenure from years to months
+ v_months := p_tenure_years * 12;
+ -- Calculate EMI
+ v_emi := (p_loan_amount * v_monthly_rate *
+ POWER(1 + v_monthly_rate, v_months))
+ /
+ (POWER(1 + v_monthly_rate, v_months) - 1);
+ RETURN v_emi;
+END;
+/
+Step 2: Call the Function
+SET SERVEROUTPUT ON;
+DECLARE
+ v_loan_amount NUMBER := 1000000;
+ v_interest NUMBER := 9;
+ v_tenure NUMBER := 5;
+ v_emi NUMBER;
+BEGIN
+ v_emi := calculate_emi(
+ v_loan_amount,
+ v_interest,
+ v_tenure
+ );
+ DBMS_OUTPUT.PUT_LINE('Loan Amount : Rs. ' || v_loan_amount);
+ DBMS_OUTPUT.PUT_LINE('Annual Interest : ' || v_interest || '%');
+ DBMS_OUTPUT.PUT_LINE('Loan Tenure : ' || v_tenure || ' Years');
+ DBMS_OUTPUT.PUT_LINE('Monthly EMI : Rs. ' ||
+ ROUND(v_emi, 2));
+END;
+/
+Expected Output
+Loan Amount : Rs. 1000000
+Annual Interest : 9%
+Loan Tenure : 5 Years
+Monthly EMI : Rs. 20758.17

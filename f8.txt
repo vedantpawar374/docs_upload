@@ -1,0 +1,120 @@
+1. Create Sales Table
+CREATE TABLE SALES (
+ SALE_ID NUMBER PRIMARY KEY,
+ SALE_YEAR NUMBER,
+ SALE_MONTH VARCHAR2(20),
+ REGION VARCHAR2(30),
+ PRODUCT VARCHAR2(30),
+ SALES_AMOUNT NUMBER(12,2)
+);
+2. Insert Sample Data
+INSERT INTO SALES VALUES (1, 2025, 'January', 'Pune', 'Laptop', 50000);
+INSERT INTO SALES VALUES (2, 2025, 'January', 'Mumbai', 'Laptop', 60000);
+INSERT INTO SALES VALUES (3, 2025, 'February', 'Pune', 'Mobile', 30000);
+INSERT INTO SALES VALUES (4, 2025, 'February', 'Mumbai', 'Mobile', 40000);
+INSERT INTO SALES VALUES (5, 2025, 'March', 'Pune', 'Laptop', 55000);
+INSERT INTO SALES VALUES (6, 2025, 'March', 'Mumbai', 'Mobile', 45000);
+INSERT INTO SALES VALUES (7, 2026, 'January', 'Pune', 'Laptop', 70000);
+INSERT INTO SALES VALUES (8, 2026, 'January', 'Mumbai', 'Laptop', 80000);
+INSERT INTO SALES VALUES (9, 2026, 'February', 'Pune', 'Mobile', 35000);
+INSERT INTO SALES VALUES (10, 2026, 'February', 'Mumbai', 'Mobile', 50000);
+INSERT INTO SALES VALUES (11, 2026, 'March', 'Pune', 'Laptop', 75000);
+INSERT INTO SALES VALUES (12, 2026, 'March', 'Mumbai', 'Mobile', 55000);
+COMMIT;
+3. Roll-Up Operation
+Objective
+To summarize sales data from a lower level to a higher level.
+For example, calculate total sales for each year and region.
+SELECT SALE_YEAR,
+ REGION,
+ SUM(SALES_AMOUNT) AS TOTAL_SALES
+FROM SALES
+GROUP BY ROLLUP (SALE_YEAR, REGION)
+ORDER BY SALE_YEAR, REGION;
+Expected Output
+SALE_YEAR REGION TOTAL_SALES
+2025 Mumbai 145000
+2025 Pune 135000
+2025 NULL 280000
+2026 Mumbai 185000
+2026 Pune 180000
+2026 NULL 365000
+NULL NULL 645000
+Here, NULL represents the subtotal or grand total.
+4. Drill-Down Operation
+Objective
+To move from summarized data to more detailed data.
+First, display sales year-wise:
+SELECT SALE_YEAR,
+ SUM(SALES_AMOUNT) AS TOTAL_SALES
+FROM SALES
+GROUP BY SALE_YEAR
+ORDER BY SALE_YEAR;
+Then drill down from Year → Month:
+SELECT SALE_YEAR,
+ SALE_MONTH,
+ SUM(SALES_AMOUNT) AS TOTAL_SALES
+FROM SALES
+GROUP BY SALE_YEAR, SALE_MONTH
+ORDER BY SALE_YEAR, SALE_MONTH;
+This allows us to analyze sales at a more detailed level.
+5. Slice Operation
+Objective
+To select a single value from one dimension.
+For example, analyze sales only for 2026:
+SELECT *
+FROM SALES
+WHERE SALE_YEAR = 2026;
+To calculate total sales for 2026:
+SELECT SALE_YEAR,
+ SUM(SALES_AMOUNT) AS TOTAL_SALES
+FROM SALES
+WHERE SALE_YEAR = 2026
+GROUP BY SALE_YEAR;
+Result:
+SALE_YEAR TOTAL_SALES
+--------- -----------
+2026 365000
+Thus, the Year dimension is sliced at 2026.
+6. Dice Operation
+Objective
+To select multiple values from multiple dimensions.
+For example, analyze:
+ Years: 2025 and 2026
+ Regions: Pune and Mumbai
+ Products: Laptop and Mobile
+SELECT SALE_YEAR,
+ REGION,
+ PRODUCT,
+ SUM(SALES_AMOUNT) AS TOTAL_SALES
+FROM SALES
+WHERE SALE_YEAR IN (2025, 2026)
+ AND REGION IN ('Pune', 'Mumbai')
+ AND PRODUCT IN ('Laptop', 'Mobile')
+GROUP BY SALE_YEAR, REGION, PRODUCT
+ORDER BY SALE_YEAR, REGION, PRODUCT;
+This creates a smaller sub-cube of the original sales data.
+7. Pivot Operation
+Objective
+To rotate the data dimensions to obtain a different analytical view.
+For example, compare Laptop and Mobile sales across years:
+SELECT *
+FROM (
+ SELECT SALE_YEAR,
+ PRODUCT,
+ SALES_AMOUNT
+ FROM SALES
+)
+PIVOT (
+ SUM(SALES_AMOUNT)
+ FOR PRODUCT IN (
+ 'Laptop' AS LAPTOP,
+ 'Mobile' AS MOBILE
+ )
+)
+ORDER BY SALE_YEAR;
+Expected Output
+SALE_YEAR LAPTOP MOBILE
+2025 165000 115000
+2026 225000 140000
+This converts rows into columns, making comparison easier.

@@ -1,0 +1,147 @@
+1. Create Database
+Open MongoDB Shell (mongosh) and execute:
+use CollegeDB
+Output:
+switched to db CollegeDB
+2. Create a Collection
+Create a collection called students:
+db.createCollection("students")
+Output:
+{ ok: 1 }
+3. Insert Student Documents
+Insert one student:
+db.students.insertOne({
+ rollNo: 101,
+ name: "Rahul",
+ branch: "Computer",
+ marks: 85
+})
+Insert multiple students:
+db.students.insertMany([
+ {
+ rollNo: 102,
+ name: "Priya",
+ branch: "Computer",
+ marks: 90
+ },
+ {
+ rollNo: 103,
+ name: "Amit",
+ branch: "Mechanical",
+ marks: 78
+ },
+ {
+ rollNo: 104,
+ name: "Sneha",
+ branch: "Electrical",
+ marks: 88
+ }
+])
+4. Display All Students
+db.students.find()
+Example output:
+[
+ {
+ rollNo: 101,
+ name: 'Rahul',
+ branch: 'Computer',
+ marks: 85
+ },
+ {
+ rollNo: 102,
+ name: 'Priya',
+ branch: 'Computer',
+ marks: 90
+ },
+ {
+ rollNo: 103,
+ name: 'Amit',
+ branch: 'Mechanical',
+ marks: 78
+ },
+ {
+ rollNo: 104,
+ name: 'Sneha',
+ branch: 'Electrical',
+ marks: 88
+ }
+]
+Notice that MongoDB stores each student as a document.
+5. Find a Particular Student
+Find the student with Roll No. 101:
+db.students.findOne({ rollNo: 101 })
+Output:
+{
+ rollNo: 101,
+ name: 'Rahul',
+ branch: 'Computer',
+ marks: 85
+}
+6. Find Students from Computer Branch
+db.students.find({
+ branch: "Computer"
+})
+Output:
+Rahul
+Priya
+7. Find Students with Marks Greater Than 80
+db.students.find({
+ marks: { $gt: 80 }
+})
+Expected students:
+Rahul
+Priya
+Sneha
+8. Update Student Information
+Suppose Rahul's marks increase from 85 to 92.
+db.students.updateOne(
+ { rollNo: 101 },
+ { $set: { marks: 92 } }
+)
+Output:
+{
+ acknowledged: true,
+ matchedCount: 1,
+ modifiedCount: 1
+}
+Verify:
+db.students.findOne({ rollNo: 101 })
+9. Delete a Student
+Delete student with Roll No. 104:
+db.students.deleteOne({
+ rollNo: 104
+})
+Output:
+{
+ acknowledged: true,
+ deletedCount: 1
+}
+10. Display Final Records
+db.students.find()
+What Makes This NoSQL?
+Traditional SQL database:
+STUDENT TABLE
++--------+-------+----------+-------+
+| RollNo | Name | Branch | Marks |
++--------+-------+----------+-------+
+| 101 | Rahul | Computer | 92 |
+| 102 | Priya | Computer | 90 |
++--------+-------+----------+-------+
+MongoDB:
+{
+ rollNo: 101,
+ name: "Rahul",
+ branch: "Computer",
+ marks: 92
+}
+Each student is stored as a document, and documents are stored inside a collection.
+SQL vs MongoDB
+SQL Database MongoDB
+Database Database
+Table Collection
+Row Document
+Column Field
+INSERT insertOne() / insertMany()
+SELECT find()
+UPDATE updateOne()
+DELETE deleteOne()

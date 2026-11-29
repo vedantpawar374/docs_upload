@@ -1,0 +1,76 @@
+Step 1: Enable Server Output
+SET SERVEROUTPUT ON;
+Step 2: Create Employee Table
+CREATE TABLE employee
+(
+ emp_id NUMBER PRIMARY KEY,
+ emp_name VARCHAR2(50),
+ department VARCHAR2(30),
+ monthly_salary NUMBER
+);
+Step 3: Insert Sample Records
+INSERT INTO employee VALUES (101, 'Rahul', 'CSE', 50000);
+INSERT INTO employee VALUES (102, 'Priya', 'IT', 60000);
+INSERT INTO employee VALUES (103, 'Amit', 'ECE', 45000);
+INSERT INTO employee VALUES (104, 'Sneha', 'CSE', 55000);
+COMMIT;
+Step 4: Create PL/SQL Program Using Explicit Cursor
+DECLARE
+ -- Declare cursor
+ CURSOR emp_cursor IS
+ SELECT emp_id, emp_name, department, monthly_salary
+ FROM employee;
+ -- Variables to store fetched values
+ v_emp_id employee.emp_id%TYPE;
+ v_emp_name employee.emp_name%TYPE;
+ v_department employee.department%TYPE;
+ v_monthly_salary employee.monthly_salary%TYPE;
+ v_annual_salary NUMBER;
+BEGIN
+ -- Open cursor
+ OPEN emp_cursor;
+ LOOP
+ -- Fetch one record
+ FETCH emp_cursor
+ INTO v_emp_id, v_emp_name, v_department, v_monthly_salary;
+ -- Exit when no more records
+ EXIT WHEN emp_cursor%NOTFOUND;
+ -- Calculate annual salary
+ v_annual_salary := v_monthly_salary * 12;
+ -- Display employee details
+ DBMS_OUTPUT.PUT_LINE('----------------------------');
+ DBMS_OUTPUT.PUT_LINE('Employee ID : ' || v_emp_id);
+ DBMS_OUTPUT.PUT_LINE('Employee Name : ' || v_emp_name);
+ DBMS_OUTPUT.PUT_LINE('Department : ' || v_department);
+ DBMS_OUTPUT.PUT_LINE('Monthly Salary : Rs. ' || v_monthly_salary);
+ DBMS_OUTPUT.PUT_LINE('Annual Salary : Rs. ' || v_annual_salary);
+ END LOOP;
+ -- Close cursor
+ CLOSE emp_cursor;
+END;
+/
+Step 5: Expected Output
+----------------------------
+Employee ID : 101
+Employee Name : Rahul
+Department : CSE
+Monthly Salary : Rs. 50000
+Annual Salary : Rs. 600000
+----------------------------
+Employee ID : 102
+Employee Name : Priya
+Department : IT
+Monthly Salary : Rs. 60000
+Annual Salary : Rs. 720000
+----------------------------
+Employee ID : 103
+Employee Name : Amit
+Department : ECE
+Monthly Salary : Rs. 45000
+Annual Salary : Rs. 540000
+----------------------------
+Employee ID : 104
+Employee Name : Sneha
+Department : CSE
+Monthly Salary : Rs. 55000
+Annual Salary : Rs. 660000

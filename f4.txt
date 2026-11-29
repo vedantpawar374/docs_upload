@@ -1,0 +1,92 @@
+Step 1: Create the Library Table
+CREATE TABLE library_books
+(
+ book_id NUMBER PRIMARY KEY,
+ book_name VARCHAR2(50),
+ author VARCHAR2(50)
+);
+Step 2: Create Package Specification
+CREATE OR REPLACE PACKAGE library_pkg AS
+ PROCEDURE add_book
+ (
+ p_book_id IN NUMBER,
+ p_book_name IN VARCHAR2,
+ p_author IN VARCHAR2
+ );
+ FUNCTION calculate_fine
+ (
+ p_days_late IN NUMBER
+ ) RETURN NUMBER;
+END library_pkg;
+/
+Step 3: Create Package Body
+CREATE OR REPLACE PACKAGE BODY library_pkg AS
+ -- Procedure to add book
+ PROCEDURE add_book
+ (
+ p_book_id IN NUMBER,
+ p_book_name IN VARCHAR2,
+ p_author IN VARCHAR2
+ )
+ IS
+ BEGIN
+ INSERT INTO library_books
+ VALUES (
+ p_book_id,
+ p_book_name,
+ p_author
+ );
+ COMMIT;
+ DBMS_OUTPUT.PUT_LINE(
+ 'Book added successfully.'
+ );
+ END add_book;
+ -- Function to calculate fine
+ FUNCTION calculate_fine
+ (
+ p_days_late IN NUMBER
+ )
+ RETURN NUMBER
+ IS
+ v_fine NUMBER;
+ BEGIN
+ IF p_days_late <= 5 THEN
+ v_fine := 0;
+ ELSIF p_days_late <= 10 THEN
+ v_fine := p_days_late * 5;
+ ELSE
+ v_fine := p_days_late * 10;
+ END IF;
+ RETURN v_fine;
+ END calculate_fine;
+END library_pkg;
+/
+
+Step 4: Call the Procedure
+BEGIN
+ library_pkg.add_book(
+ 101,
+ 'Database Systems',
+ 'Korth'
+ );
+END;
+/
+Expected Output:
+Book added successfully.
+Step 5: Call the Function
+DECLARE
+ v_fine NUMBER;
+BEGIN
+ v_fine := library_pkg.calculate_fine(8);
+ DBMS_OUTPUT.PUT_LINE('Days Late : 8');
+ DBMS_OUTPUT.PUT_LINE('Fine : Rs. ' || v_fine);
+END;
+/
+Expected Output:
+Days Late : 8
+Fine : Rs. 40
+Step 6: Verify the Stored Data
+SELECT * FROM library_books;
+Expected Result:
+BOOK_ID BOOK_NAME AUTHOR
+101 Database Systems Korth

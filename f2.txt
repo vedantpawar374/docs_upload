@@ -1,0 +1,137 @@
+Step 1: Create the Student Table
+CREATE TABLE student_result (
+ student_id NUMBER PRIMARY KEY,
+ student_name VARCHAR2(50),
+ department VARCHAR2(30),
+ total_marks NUMBER,
+ percentage NUMBER(5,2),
+ result VARCHAR2(10),
+ grade VARCHAR2(5)
+);
+Step 2: Create the PL/SQL Procedure
+CREATE OR REPLACE PROCEDURE manage_student_result
+(
+ p_student_id IN NUMBER,
+ p_student_name IN VARCHAR2,
+ p_department IN VARCHAR2,
+ p_mark1 IN NUMBER,
+ p_mark2 IN NUMBER,
+ p_mark3 IN NUMBER,
+ p_mark4 IN NUMBER,
+ p_mark5 IN NUMBER
+)
+IS
+ v_total NUMBER;
+ v_percentage NUMBER;
+ v_result VARCHAR2(10);
+ v_grade VARCHAR2(5);
+ v_count NUMBER;
+BEGIN
+ -- Calculate total marks
+ v_total := p_mark1 + p_mark2 + p_mark3 + p_mark4 + p_mark5;
+ -- Calculate percentage
+ v_percentage := v_total / 5;
+ -- Check pass/fail
+ IF p_mark1 < 40 OR
+ p_mark2 < 40 OR
+ p_mark3 < 40 OR
+ p_mark4 < 40 OR
+ p_mark5 < 40 THEN
+ v_result := 'FAIL';
+ v_grade := 'F';
+ ELSE
+ v_result := 'PASS';
+ -- Calculate grade
+ IF v_percentage >= 90 THEN
+ v_grade := 'A+';
+ ELSIF v_percentage >= 80 THEN
+ v_grade := 'A';
+ ELSIF v_percentage >= 70 THEN
+ v_grade := 'B+';
+ ELSIF v_percentage >= 60 THEN
+ v_grade := 'B';
+ ELSIF v_percentage >= 50 THEN
+ v_grade := 'C';
+ ELSE
+ v_grade := 'D';
+ END IF;
+ END IF;
+ -- Check whether student already exists
+ SELECT COUNT(*)
+ INTO v_count
+ FROM student_result
+ WHERE student_id = p_student_id;
+ -- Insert or update record
+ IF v_count = 0 THEN
+ INSERT INTO student_result
+ VALUES (
+ p_student_id,
+ p_student_name,
+ p_department,
+ v_total,
+ v_percentage,
+ v_result,
+ v_grade
+ );
+ DBMS_OUTPUT.PUT_LINE('Student record inserted successfully.');
+ ELSE
+ UPDATE student_result
+ SET student_name = p_student_name,
+ department = p_department,
+ total_marks = v_total,
+ percentage = v_percentage,
+ result = v_result,
+ grade = v_grade
+ WHERE student_id = p_student_id;
+ DBMS_OUTPUT.PUT_LINE('Student record updated successfully.');
+ END IF;
+ -- Display result
+ DBMS_OUTPUT.PUT_LINE('--------------------------------');
+ DBMS_OUTPUT.PUT_LINE('Student ID : ' || p_student_id);
+ DBMS_OUTPUT.PUT_LINE('Name : ' || p_student_name);
+ DBMS_OUTPUT.PUT_LINE('Department : ' || p_department);
+ DBMS_OUTPUT.PUT_LINE('Total Marks : ' || v_total);
+ DBMS_OUTPUT.PUT_LINE('Percentage : ' || v_percentage);
+ DBMS_OUTPUT.PUT_LINE('Result : ' || v_result);
+ DBMS_OUTPUT.PUT_LINE('Grade : ' || v_grade);
+ DBMS_OUTPUT.PUT_LINE('--------------------------------');
+ COMMIT;
+EXCEPTION
+ WHEN OTHERS THEN
+ DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+ ROLLBACK;
+END;
+/
+Step 3: Execute the Procedure
+BEGIN
+ manage_student_result(
+ 101,
+ 'Rahul Patil',
+ 'CSE',
+ 85,
+ 78,
+ 92,
+ 88,
+ 80
+ );
+END;
+/
+Step 4: View the Stored Record
+SELECT * FROM student_result;
+Step 5: Test the UPDATE Operation
+Run the procedure again with the same Student ID but different marks:
+BEGIN
+ manage_student_result(
+ 101,
+ 'Rahul Patil',
+ 'CSE',
+ 95,
+ 92,
+ 88,
+ 96,
+ 94
+ );
+END;
+/
+Then verify:
+SELECT * FROM student_result;

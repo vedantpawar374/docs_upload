@@ -1,0 +1,79 @@
+1. Create Users
+-- Create a user
+CREATE USER student IDENTIFIED BY student123;
+-- Allow the user to connect to the database
+GRANT CREATE SESSION TO student;
+2. Grant Required Privileges
+Suppose we have an EMPLOYEE table:
+CREATE TABLE employee (
+ emp_id NUMBER PRIMARY KEY,
+ emp_name VARCHAR2(50),
+ salary NUMBER
+);
+Grant only the required privilege:
+GRANT SELECT ON employee TO student;
+Now the user can execute:
+SELECT * FROM employee;
+But cannot update the table unless that privilege is explicitly granted.
+GRANT UPDATE ON employee TO student;
+This demonstrates privilege-based access control.
+3. Role-Based Access Control
+Instead of granting privileges individually to every user, create a role.
+CREATE ROLE employee_role;
+Grant privileges to the role:
+GRANT SELECT, INSERT ON employee TO employee_role;
+Assign the role to a user:
+GRANT employee_role TO student;
+Now the user receives the privileges through the role.
+To remove the role:
+REVOKE employee_role FROM student;
+4. SQL Injection Demonstration
+Consider a login application that constructs SQL using string concatenation.
+❌ Vulnerable approach
+SELECT *
+FROM users
+WHERE username = 'admin'
+AND password = '1234';
+If an application directly concatenates user input, a malicious input such as:
+' OR '1'='1
+can alter the intended SQL condition.
+For example, conceptually:
+SELECT *
+FROM users
+WHERE username = '' OR '1'='1'
+AND password = '';
+Because user input has been treated as part of the SQL command, the application's intended logic
+can be bypassed.
+5. SQL Injection Prevention
+The recommended approach is to separate SQL code from user-supplied data.
+In Oracle PL/SQL, use bind variables.
+VARIABLE username VARCHAR2(50);
+VARIABLE password VARCHAR2(50);
+EXEC :username := 'admin';
+EXEC :password := '1234';
+SELECT *
+FROM users
+WHERE username = :username
+AND password = :password;
+Here, :username and :password are treated as data values, not as SQL code.
+Therefore, even if a user enters:
+' OR '1'='1
+the input is treated as a value rather than being executed as part of the SQL statement.
+6. PL/SQL Example Using Bind Variables
+DECLARE
+ v_username VARCHAR2(50) := 'admin';
+ v_password VARCHAR2(50) := '1234';
+ v_count NUMBER;
+BEGIN
+ SELECT COUNT(*)
+ INTO v_count
+ FROM users
+ WHERE username = v_username
+ AND password = v_password;
+ IF v_count = 1 THEN
+ DBMS_OUTPUT.PUT_LINE('Login Successful');
+ ELSE
+ DBMS_OUTPUT.PUT_LINE('Invalid Username or Password');
+ END IF;
+END;
+/
