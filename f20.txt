@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Button Demo',
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int count = 0;
+  bool isFavorite = false;
+  String selectedItem = 'Java';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Button Widgets'),
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+
+        // PopupMenuButton
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Selected: $value')),
+              );
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'Home',
+                child: Text('Home'),
+              ),
+              const PopupMenuItem(
+                value: 'Settings',
+                child: Text('Settings'),
+              ),
+              const PopupMenuItem(
+                value: 'About',
+                child: Text('About'),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Display counter
+            Text(
+              'Counter: $count',
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // ElevatedButton
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  count++;
+                });
+              },
+              child: const Text('Increment'),
+            ),
+
+            const SizedBox(height: 10),
+
+            // IconButton
+            IconButton(
+              icon: Icon(
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: Colors.red,
+                size: 35,
+              ),
+              onPressed: () {
+                setState(() {
+                  isFavorite = !isFavorite;
+                });
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            // DropdownButton
+            DropdownButton<String>(
+              value: selectedItem,
+              items: const [
+                DropdownMenuItem(
+                  value: 'Java',
+                  child: Text('Java'),
+                ),
+                DropdownMenuItem(
+                  value: 'Flutter',
+                  child: Text('Flutter'),
+                ),
+                DropdownMenuItem(
+                  value: 'Python',
+                  child: Text('Python'),
+                ),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  selectedItem = value!;
+                });
+              },
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              'Selected: $selectedItem',
+              style: const TextStyle(fontSize: 18),
+            ),
+          ],
+        ),
+      ),
+
+      // FloatingActionButton
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          setState(() {
+            count++;
+          });
+        },
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
